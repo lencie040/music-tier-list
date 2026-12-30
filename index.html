@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好きな曲ティア表</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#191922;font:15px/1.65 system-ui,sans-serif}main{width:min(1050px,93%);margin:32px auto 80px}header{position:relative;overflow:hidden;background:#242432;color:white;padding:32px 4%;border-radius:20px}b,small{font:bold 12px monospace;letter-spacing:2px;color:#dbff77}h1{font-size:clamp(26px,5vw,54px);letter-spacing:-.05em;margin:6px 0 12px}header p{position:relative;margin:0;color:#eeeef5;font-size:14px;max-width:72%}strong{color:#dbff77}i{position:absolute;width:32%;aspect-ratio:1;border-radius:50%;right:-5%;top:50%;transform:translateY(-50%);background:radial-gradient(circle,#222 2%,#dbff77 2% 19%,transparent 19%),conic-gradient(#0000,#ffffff40,#0000 25%,#0000 50%,#ffffff40,#0000 75%),repeating-radial-gradient(#101017 0 3px,#343442 4px 5px);border:4px solid #101017}
+nav{display:flex;align-items:center;gap:8px;margin:25px 0 14px}nav span{margin-right:auto;font-weight:800}button{background:transparent;color:inherit;font:bold 13px system-ui;border:1px solid #bbb;border-radius:30px;padding:9px 14px;cursor:pointer}button[aria-pressed=true]{background:#242432;color:white;border-color:#242432}
+section{display:grid;grid-template-columns:120px 1fr;border:2px solid;border-radius:14px;overflow:hidden;margin-bottom:12px;background:white}h2{display:grid;place-content:center;text-align:center;font:1000 32px Arial;margin:0;border-right:2px solid;padding:16px 0;letter-spacing:-1px}small{color:inherit;margin-top:6px;letter-spacing:1px}article{padding:14px 20px}aside{font-size:13px;color:#545461}div.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px;margin-top:10px}div.song{background:#f5f5f8;border-radius:9px;padding:13px 16px;overflow-wrap:anywhere}h3{margin:0;font-size:19px}em{font:600 14px system-ui;color:#595578}div p{margin:9px 0 0;font-size:14px}footer{text-align:center;font-size:12px;color:#636370;margin-top:25px}
+@media(max-width:700px){main{margin-top:14px}header{padding:22px 16px}header p{max-width:100%;font-size:13px}i{width:30%;top:18%;right:-10%}section{grid-template-columns:65px 1fr}h2{font-size:21px}article{padding:10px}button{padding:8px}div.song{padding:10px}nav{gap:5px}h3{font-size:17px}}
+</style>
+<main><header><i></i><b>MY MUSIC / TIER LIST</b><h1>好きな曲ティア表</h1><p>音ゲー曲を中心に、<strong>私がどれだけ好きか</strong>で並べています。<br>世間の評価とは関係ありません。作曲者や関係者を侮辱・批判する意図はありません。</p></header>
+<nav><span>全6曲</span><button aria-pressed="true">曲ありのみ</button><button aria-pressed="false">全ランク・基準</button></nav><div id="board"></div><footer>同じランク内は登録順です。曲ごとのコメントは個人の感想です。</footer></main>
+<script>
+const [songs,ranks]=[[["ハテ","SSS","rN || Frums","最初は微妙に感じたけど、聴いてるうちにどんどんハマって、今では最優先で聞いてる。スルメ枠の神。"],["銀の黎明か、黒の晶華か。","SSS","かめりあ vs t+pazolite","やっぱ太鼓のボス曲はどれも良い曲だよねぇ。でも特にこの曲は飽きなくて好き。"],["黒翼の天使","S+","nons works","フリーBGMとは思えないクオリティ。でもジャケがびみょいのがなぁ..."],["終末のアリア","S","EigHt","フリーBGMとしてすこ。でも思ったよりすぐ飽きちゃった。"],["Designant.","S+","Designant","調べたらコンポーザー不明でゲーム内でこの表記らしいので便宜上採用。ちなみに結構好き。"],["Grievous Lady","SSS+","Team Grimoire vs Laur","割と昔からあるボス曲。ゴシックハードコアとして完成されている神曲。"]],[["Z","4ヶ月以上聴いてる。人生でこの曲に出会えたことに感謝。"],["SSS+","2ヶ月以上聴いてる。なんだかんだこの曲に戻ってくる。"],["SSS","1ヶ月以上聴いてる。飽きが見えなくて良き"],["SS+","超神曲。2週間は聴いてる"],["SS","すげぇいい曲。1週間は聴いてる"],["S+","3日ほど聴いてる。神曲"],["S","その日はずっと聴くレベル。良曲"],["A+","良い曲だけど1時間聴いたら飽きるレベル"],["A","全然良いと思うレベルだけど、数回で飽きる"],["B+","悪くはない。でも繰り返し聞きたいとは言いにくい"],["B","特に不満はないが、これと言って好きな部分もない"],["C","不愉快な部分あり、聞くのは微妙"],["D","我慢してでも聞くくらいなら避ける"],["E","聞いてて不愉快、正直二度と聞きたくない"]]]
+const buttons=document.querySelectorAll('button')
+function show(all){
+buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===all))
+document.querySelector('#board').innerHTML=ranks.map(([rank,desc],i)=>{
+const list=songs.filter(s=>s[1]===rank)
+if(!all&&!list.length)return ''
+const color=['c1a0ff','ff868c','ffac79','ffc586','ffda80','ffe989','cdf28a','95ead0','87dedf','90cfff','a3baff','c9baf5','dfcaed','dddde2'][i]
+return `<section><h2 style="background:#${color}">${rank}<small>${list.length}曲</small></h2><article><aside>${desc}</aside>${list.length?'<div class="cards">'+list.map(([title,,artist,note])=>`<div class="song"><h3>${title}</h3><em>${artist}</em><p>${note}</p></div>`).join('')+'</div>':''}</article></section>`
+}).join('')
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i))
+show(0)
+</script></html>
