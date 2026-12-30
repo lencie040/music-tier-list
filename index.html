@@ -7,19 +7,42 @@ section{display:grid;grid-template-columns:120px 1fr;border:2px solid;border-rad
 @media(max-width:700px){main{margin-top:14px}header{padding:22px 16px}header p{max-width:100%;font-size:13px}i{width:30%;top:18%;right:-10%}section{grid-template-columns:65px 1fr}h2{font-size:21px}article{padding:10px}button{padding:8px}div.song{padding:10px}nav{gap:5px}h3{font-size:17px}}
 </style>
 <main><header><i></i><b>MY MUSIC / TIER LIST</b><h1>好きな曲ティア表</h1><p>音ゲー曲を中心に、<strong>私がどれだけ好きか</strong>で並べています。<br>世間の評価とは関係ありません。作曲者や関係者を侮辱・批判する意図はありません。</p></header>
-<nav><span>全6曲</span><button aria-pressed="true">曲ありのみ</button><button aria-pressed="false">全ランク・基準</button></nav><div id="board"></div><footer>同じランク内は登録順です。曲ごとのコメントは個人の感想です。</footer></main>
+<nav><span>全6曲</span><button aria-pressed="true">曲ありのみ</button><button aria-pressed="false">全ランク・基準</button></nav><div id="board"></div><footer><span id="sync" role="status">更新中…</span><br>同じランク内は登録順です。曲ごとのコメントは個人の感想です。</footer></main>
 <script>
-const [songs,ranks]=[[["ハテ","SSS","rN || Frums","最初は微妙に感じたけど、聴いてるうちにどんどんハマって、今では最優先で聞いてる。スルメ枠の神。"],["銀の黎明か、黒の晶華か。","SSS","かめりあ vs t+pazolite","やっぱ太鼓のボス曲はどれも良い曲だよねぇ。でも特にこの曲は飽きなくて好き。"],["黒翼の天使","S+","nons works","フリーBGMとは思えないクオリティ。でもジャケがびみょいのがなぁ..."],["終末のアリア","S","EigHt","フリーBGMとしてすこ。でも思ったよりすぐ飽きちゃった。"],["Designant.","S+","Designant","調べたらコンポーザー不明でゲーム内でこの表記らしいので便宜上採用。ちなみに結構好き。"],["Grievous Lady","SSS+","Team Grimoire vs Laur","割と昔からあるボス曲。ゴシックハードコアとして完成されている神曲。"]],[["Z","4ヶ月以上聴いてる。人生でこの曲に出会えたことに感謝。"],["SSS+","2ヶ月以上聴いてる。なんだかんだこの曲に戻ってくる。"],["SSS","1ヶ月以上聴いてる。飽きが見えなくて良き"],["SS+","超神曲。2週間は聴いてる"],["SS","すげぇいい曲。1週間は聴いてる"],["S+","3日ほど聴いてる。神曲"],["S","その日はずっと聴くレベル。良曲"],["A+","良い曲だけど1時間聴いたら飽きるレベル"],["A","全然良いと思うレベルだけど、数回で飽きる"],["B+","悪くはない。でも繰り返し聞きたいとは言いにくい"],["B","特に不満はないが、これと言って好きな部分もない"],["C","不愉快な部分あり、聞くのは微妙"],["D","我慢してでも聞くくらいなら避ける"],["E","聞いてて不愉快、正直二度と聞きたくない"]]]
+let [songs,ranks]=[[["ハテ","SSS","rN || Frums","最初は微妙に感じたけど、聴いてるうちにどんどんハマって、今では最優先で聞いてる。スルメ枠の神。"],["銀の黎明か、黒の晶華か。","SSS","かめりあ vs t+pazolite","やっぱ太鼓のボス曲はどれも良い曲だよねぇ。でも特にこの曲は飽きなくて好き。"],["黒翼の天使","S+","nons works","フリーBGMとは思えないクオリティ。でもジャケがびみょいのがなぁ..."],["終末のアリア","S","EigHt","フリーBGMとしてすこ。でも思ったよりすぐ飽きちゃった。"],["Designant.","S+","Designant","調べたらコンポーザー不明でゲーム内でこの表記らしいので便宜上採用。ちなみに結構好き。"],["Grievous Lady","SSS+","Team Grimoire vs Laur","割と昔からあるボス曲。ゴシックハードコアとして完成されている神曲。"]],[["Z","4ヶ月以上聴いてる。人生でこの曲に出会えたことに感謝。"],["SSS+","2ヶ月以上聴いてる。なんだかんだこの曲に戻ってくる。"],["SSS","1ヶ月以上聴いてる。飽きが見えなくて良き"],["SS+","超神曲。2週間は聴いてる"],["SS","すげぇいい曲。1週間は聴いてる"],["S+","3日ほど聴いてる。神曲"],["S","その日はずっと聴くレベル。良曲"],["A+","良い曲だけど1時間聴いたら飽きるレベル"],["A","全然良いと思うレベルだけど、数回で飽きる"],["B+","悪くはない。でも繰り返し聞きたいとは言いにくい"],["B","特に不満はないが、これと言って好きな部分もない"],["C","不愉快な部分あり、聞くのは微妙"],["D","我慢してでも聞くくらいなら避ける"],["E","聞いてて不愉快、正直二度と聞きたくない"]]]
 const buttons=document.querySelectorAll('button')
+let mode=0
 function show(all){
+mode=all
+document.querySelector('nav span').textContent='全'+songs.length+'曲'
+
 buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===all))
 document.querySelector('#board').innerHTML=ranks.map(([rank,desc],i)=>{
 const list=songs.filter(s=>s[1]===rank)
 if(!all&&!list.length)return ''
-const color=['c1a0ff','ff868c','ffac79','ffc586','ffda80','ffe989','cdf28a','95ead0','87dedf','90cfff','a3baff','c9baf5','dfcaed','dddde2'][i]
+const color=['c1a0ff','ff868c','ffac79','ffc586','ffda80','ffe989','cdf28a','95ead0','87dedf','90cfff','a3baff','c9baf5','dfcaed','dddde2'][i] || "dddde2"
 return `<section><h2 style="background:#${color}">${rank}<small>${list.length}曲</small></h2><article><aside>${desc}</aside>${list.length?'<div class="cards">'+list.map(([title,,artist,note])=>`<div class="song"><h3>${title}</h3><em>${artist}</em><p>${note}</p></div>`).join('')+'</div>':''}</article></section>`
 }).join('')
 }
 buttons.forEach((b,i)=>b.onclick=()=>show(i))
 show(0)
+const statusLine=document.querySelector('#sync')
+async function rows(gid,range){
+ const response=await fetch('https://docs.google.com/spreadsheets/d/1JM4_S3N7XUZ0CIInuQqZ_UEYLUHVt8DGwT_dx2fezXI/gviz/tq?tqx=out:json&headers=0&gid='+gid+'&range='+range,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
+ const raw=await response.text()
+ const data=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
+ return data.table.rows.map(row=>row.c.map(cell=>String(cell?.v??'').trim().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'))).filter(row=>row[0])
+}
+async function refresh(){
+ try{
+ const [tracks,levels]=await Promise.all([rows(0,'B2:E'),rows(1623592410,'A3:B')])
+ if(!levels.length||new Set(levels.map(r=>r[0])).size!==levels.length)throw Error()
+ ranks=levels.reverse()
+ songs=tracks.filter(t=>levels.some(r=>r[0]===t[1]))
+ show(mode)
+ statusLine.textContent='シート取得 '+new Date().toLocaleTimeString('ja-JP')+' ・ 5分ごとに更新'+(tracks.length===songs.length?'':' ・ ランク未設定または不明のため非表示 '+(tracks.length-songs.length)+'曲')
+ }catch{statusLine.textContent='シートを取得できなかったため、前回取得分または公開時の一覧を表示しています。'}
+}
+refresh()
+setInterval(refresh,300000)
 </script></html>
