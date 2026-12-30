@@ -31,10 +31,10 @@ h2{margin:0 0 12px;display:flex;gap:16px;align-items:center;font-size:14px;color
 h2:after{content:"";height:1px;background:linear-gradient(90deg,var(--c),transparent);opacity:.4;flex:1}
 small{color:var(--c);order:1;white-space:nowrap}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.song{display:grid;grid-template-columns:96px 1fr;gap:20px;align-items:center;background:linear-gradient(115deg,#1f2133,#181a27);padding:20px;border:1px solid var(--line);border-radius:16px;transition:border-color .2s}
+.song{background:linear-gradient(115deg,#1f2133,#181a27);padding:20px;border:1px solid var(--line);border-radius:16px;transition:border-color .2s}
 .song:only-child{grid-column:1/-1}
 .song:hover{border-color:var(--c)}
-.cover{width:100%;border-radius:9px;box-shadow:0 5px 18px #0004}
+
 h3{margin:0;font-size:21px;line-height:1.35;letter-spacing:-.025em}
 .song div{min-width:0;overflow-wrap:anywhere}
 em{display:block;margin:3px 0 10px;color:var(--c);font:600 14px/1.5 system-ui}
@@ -45,7 +45,7 @@ footer{border-top:1px solid var(--line);padding:25px 0 48px;color:#989eb6;letter
 .hero{padding:26px 0 20px}.art{width:53%;right:-16%;top:24%}h1{font-size:8.1vw;margin:15px 0 20px}header p{font-size:12px;max-width:none;text-shadow:0 1px 4px #101020}.brand{font-size:10px}
 nav{margin:18px 0 22px;flex-wrap:wrap;gap:8px;justify-content:space-between}#sync{order:2;flex-basis:100%}button{padding:7px 10px;font-size:12px}
 .rank{width:75px;font-size:21px;height:34px}h2{gap:9px;font-size:12px}h2:after{display:none}small{margin-left:auto;font-size:10px}
-.song{grid-template-columns:58px 1fr;gap:10px 14px;padding:15px}.song div{display:contents}.cover{grid-row:1/3}h3{font-size:18px;align-self:end}em{margin:-8px 0 0;align-self:start;font-size:13px}.song p{grid-column:1/-1;font-size:13px}.cards{gap:9px}section{margin-bottom:24px}
+.song{padding:15px}h3{font-size:18px}em,.song p{font-size:13px}.cards{gap:9px}section{margin-bottom:24px}
 }
 </style>
 <header><div class="hero">
@@ -57,22 +57,8 @@ nav{margin:18px 0 22px;flex-wrap:wrap;gap:8px;justify-content:space-between}#syn
 <h1>好きな曲<span>ティア表</span></h1>
 <p>音ゲー曲を中心に、私がどれだけ好きかで並べています。<br>世間の評価とは関係なく、作曲者や関係者を侮辱・批判する意図はありません。</p></div></header>
 <main><nav><span></span><div id="sync" role="status">更新中…</div><div class="switch"><button>曲ありのみ</button><button>全ランク・基準</button></div></nav>
-<div id="board"></div><footer>同じランク内は登録順です。各曲のイラストはこのページ用のオリジナルです。</footer></main>
+<div id="board"></div><footer>同じランク内は登録順です。</footer></main>
 <script>
-function cover(title,i){
-const n=Array.from(title).reduce((s,c)=>(31*s+c.codePointAt(0))%99991,0)
-const hue=[263,185,340,37,220,153][i%6]
-const paths=Array.from({length:24},(_,k)=>{
-const a=k*3
-return [
-`<rect x="${a/2}" y="${a/2}" width="${100-a}" height="${100-a}" transform="rotate(${k*5} 50 50)"/>`,
-`<path d="M-5 ${a+20} Q35 ${-a} 50 50 T110 ${a+25}"/>`,
-`<ellipse cx="50" cy="50" rx="45" ry="${10+k/2}" transform="rotate(${k*7} 50 50)"/>`,
-`<path d="M-5 ${a+20} L30 ${a+4} 54 ${a+30} 80 ${a-14} 110 ${a+8}"/>`
-][i%4]}).join('')
-return `<svg aria-hidden="true" class="cover" viewBox="0 0 100 100" style="background:linear-gradient(${n%360}deg,hsl(${hue} 70% 12%),hsl(${hue} 80% 43%) 56%,hsl(${hue+45} 98% 76%))"><g fill="none" stroke="#fff" stroke-width=".65" transform="rotate(${n%90} 50 50)">${paths}</g><circle cx="50" cy="50" r="7" fill="white"/></svg>`
-}
-
 let [songs,ranks]=[[["ハテ","SSS","rN || Frums","最初は微妙に感じたけど、聴いてるうちにどんどんハマって、今では最優先で聞いてる。スルメ枠の神。"],["銀の黎明か、黒の晶華か。","SSS","かめりあ vs t+pazolite","やっぱ太鼓のボス曲はどれも良い曲だよねぇ。でも特にこの曲は飽きなくて好き。"],["黒翼の天使","S+","nons works","フリーBGMとは思えないクオリティ。でもジャケがびみょいのがなぁ..."],["終末のアリア","S","EigHt","フリーBGMとしてすこ。でも思ったよりすぐ飽きちゃった。"],["Designant.","S+","Designant","調べたらコンポーザー不明でゲーム内でこの表記らしいので便宜上採用。ちなみに結構好き。"],["Grievous Lady","SSS+","Team Grimoire vs Laur","割と昔からあるボス曲。ゴシックハードコアとして完成されている神曲。"]],[["Z","4ヶ月以上聴いてる。人生でこの曲に出会えたことに感謝。"],["SSS+","2ヶ月以上聴いてる。なんだかんだこの曲に戻ってくる。"],["SSS","1ヶ月以上聴いてる。飽きが見えなくて良き"],["SS+","超神曲。2週間は聴いてる"],["SS","すげぇいい曲。1週間は聴いてる"],["S+","3日ほど聴いてる。神曲"],["S","その日はずっと聴くレベル。良曲"],["A+","良い曲だけど1時間聴いたら飽きるレベル"],["A","全然良いと思うレベルだけど、数回で飽きる"],["B+","悪くはない。でも繰り返し聞きたいとは言いにくい"],["B","特に不満はないが、これと言って好きな部分もない"],["C","不愉快な部分あり、聞くのは微妙"],["D","我慢してでも聞くくらいなら避ける"],["E","聞いてて不愉快、正直二度と聞きたくない"]]]
 const buttons=document.querySelectorAll('button')
 let mode=0
@@ -85,7 +71,7 @@ document.querySelector('#board').innerHTML=ranks.map(([rank,desc],i)=>{
 const list=songs.filter(s=>s[1]===rank)
 if(!all&&!list.length)return ''
 const color=['c1a0ff','ff868c','ffac79','ffc586','ffda80','ffe989','cdf28a','95ead0','87dedf','90cfff','a3baff','c9baf5','dfcaed','dddde2'][i] || "dddde2"
-return `<section style="--c:#${color}"><h2><b class="rank">${rank}</b>${desc||''}<small>${list.length}曲</small></h2>${list.length?'<div class="cards">'+list.map(([title,,artist,note])=>`<div class="song">${cover(title,songs.findIndex(t=>t[0]===title))}<div><h3>${title}</h3><em>${artist||''}</em><p>${note||''}</p></div></div>`).join('')+'</div>':''}</section>`
+return `<section style="--c:#${color}"><h2><b class="rank">${rank}</b>${desc||''}<small>${list.length}曲</small></h2>${list.length?'<div class="cards">'+list.map(([title,,artist,note])=>`<div class="song"><div><h3>${title}</h3><em>${artist||''}</em><p>${note||''}</p></div></div>`).join('')+'</div>':''}</section>`
 }).join('')
 }
 buttons.forEach((b,i)=>b.onclick=()=>show(i))
